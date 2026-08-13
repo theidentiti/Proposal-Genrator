@@ -1,23 +1,26 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { StatusBadge } from "../../components/status-badge";
-import { Button } from "@/components/ui/button";
+import { proposalContentSchema } from "@/lib/blocks/block";
+import { ProposalEditor } from "./editor/proposal-editor";
 
-// Placeholder stub so the dashboard's "New proposal" and "Open in editor"
-// actions have somewhere real to land. The actual block-based editor is
-// built in a later session (Prompt 5) -- this just confirms RLS-scoped
-// fetch-by-id works and shows the row exists.
-export default async function ProposalEditorStubPage({
+export default async function ProposalEditorPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
   const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) notFound();
+
   const { data: proposal, error } = await supabase
     .from("proposals")
-    .select("id, title, status, client_name")
+    .select(
+      "id, title, content, client_name, client_email, currency, expires_at, brand_color, logo_url, payment_required, slug, published_at, updated_at",
+    )
     .eq("id", id)
     .single();
 
@@ -25,26 +28,36 @@ export default async function ProposalEditorStubPage({
     notFound();
   }
 
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("brand_color, logo_url")
+    .eq("id", user.id)
+    .single();
+
+  const parsedContent = proposalContentSchema.safeParse(proposal.content);
+  // Malformed stored content shouldn't be possible (writes are validated
+  // in actions.ts), but if it ever happens, fail safe to an empty canvas
+  // rather than crashing the whole editor.
+  const blocks = parsedContent.success ? parsedContent.data : [];
+
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <Button
-        variant="ghost"
-        size="sm"
-        render={<Link href="/dashboard">&larr; Back to dashboard</Link>}
-      />
-      <div className="rounded-lg border bg-background p-6 space-y-3">
-        <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold">{proposal.title}</h1>
-          <StatusBadge status={proposal.status} />
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Client: {proposal.client_name ?? "Not set yet"}
-        </p>
-        <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
-          The block-based editor for this proposal arrives in a later build session. For now this
-          confirms the proposal exists and belongs to you.
-        </p>
-      </div>
-    </div>
+    <ProposalEditor
+      proposalId={proposal.id}
+      initialTitle={proposal.title}
+      initialBlocks={blocks}
+      initialSettings={{
+        clientName: proposal.client_name ?? "",
+        clientEmail: proposal.client_email ?? "",
+        currency: proposal.currency,
+        expiresAt: proposal.expires_at ? proposal.expires_at.slice(0, 10) : "",
+        brandColor: proposal.brand_color ?? profile?.brand_color ?? "",
+        logoUrl: proposal.logo_url ?? profile?.logo_url ?? "",
+        paymentRequired: proposal.payment_required,
+      }}
+      initialUpdatedAt={proposal.updated_at}
+      slug={proposal.slug}
+      initialPublishedAt={proposal.published_at}
+      siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}
+    />
   );
 }

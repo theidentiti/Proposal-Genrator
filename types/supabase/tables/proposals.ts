@@ -21,6 +21,12 @@ export type ProposalsRow = {
   total_amount_minor: number;
   expires_at: string | null;
   published_at: string | null;
+  // Added by 20260813140000 -- see that migration for semantics.
+  payment_required: boolean;
+  // Added by 20260813140200 -- per-proposal override of profiles'
+  // brand_color/logo_url; null falls back to the profile default.
+  brand_color: string | null;
+  logo_url: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -39,6 +45,9 @@ export type ProposalsInsert = {
   total_amount_minor?: number;
   expires_at?: string | null;
   published_at?: string | null;
+  payment_required?: boolean;
+  brand_color?: string | null;
+  logo_url?: string | null;
   created_at?: string;
   updated_at?: string;
 };
@@ -56,6 +65,9 @@ export type ProposalsUpdate = {
   total_amount_minor?: number;
   expires_at?: string | null;
   published_at?: string | null;
+  payment_required?: boolean;
+  brand_color?: string | null;
+  logo_url?: string | null;
   created_at?: string;
   updated_at?: string;
 };

@@ -1,0 +1,112 @@
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { proposalContentSchema } from "@/lib/blocks/block";
+
+export interface ProposalPatch {
+  title?: string;
+  content?: unknown;
+  client_name?: string | null;
+  client_email?: string | null;
+  currency?: string;
+  expires_at?: string | null;
+  brand_color?: string | null;
+  logo_url?: string | null;
+  payment_required?: boolean;
+  // Kept in sync with content's pricing_table block(s) by the caller
+  // (computeProposalTotalMinor) so this summary column can't drift from
+  // the actual block content -- see lib/blocks/pricing.ts.
+  total_amount_minor?: number;
+}
+
+export interface SaveProposalResult {
+  status: "saved" | "conflict" | "error";
+  updatedAt?: string;
+  message?: string;
+}
+
+/**
+ * Conflict-safe autosave: the write only applies if `updated_at` still
+ * matches what the editor last saw (optimistic concurrency via a
+ * WHERE ... AND updated_at = $expected clause). If another tab/session
+ * changed the row in between, zero rows match and this returns
+ * "conflict" instead of silently overwriting -- "conflict safe updates"
+ * per Prompt 5, not last-write-wins.
+ */
+export async function saveProposalAction(
+  id: string,
+  patch: ProposalPatch,
+  expectedUpdatedAt: string,
+): Promise<SaveProposalResult> {
+  if (patch.content !== undefined) {
+    const parsed = proposalContentSchema.safeParse(patch.content);
+    if (!parsed.success) {
+      return { status: "error", message: "Content failed validation, not saved." };
+    }
+    patch.content = parsed.data;
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("proposals")
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .update(patch as any)
+    .eq("id", id)
+    .eq("updated_at", expectedUpdatedAt)
+    .select("updated_at")
+    .maybeSingle();
+
+  if (error) {
+    return { status: "error", message: error.message };
+  }
+  if (!data) {
+    // Either a real conflict (row changed elsewhere) or the id doesn't
+    // belong to this user (RLS already filtered it out) -- both look the
+    // same here, and both correctly refuse to write.
+    return { status: "conflict" };
+  }
+
+  return { status: "saved", updatedAt: data.updated_at };
+}
+
+export interface PublishProposalResult {
+  status: "published" | "error";
+  slug?: string;
+  message?: string;
+}
+
+/**
+ * Publishing doesn't generate a fresh slug -- proposals already get an
+ * unguessable slug at creation time (Prompt 1's DB default). What
+ * publish actually does: stamp published_at and move a draft into
+ * 'sent', which is what get_public_proposal() requires before the link
+ * becomes reachable at all.
+ */
+export async function publishProposalAction(id: string): Promise<PublishProposalResult> {
+  const supabase = await createClient();
+
+  const { data: current, error: fetchError } = await supabase
+    .from("proposals")
+    .select("status")
+    .eq("id", id)
+    .single();
+  if (fetchError) {
+    return { status: "error", message: fetchError.message };
+  }
+
+  const { data, error } = await supabase
+    .from("proposals")
+    .update({
+      published_at: new Date().toISOString(),
+      status: current.status === "draft" ? "sent" : current.status,
+    })
+    .eq("id", id)
+    .select("slug")
+    .single();
+
+  if (error) {
+    return { status: "error", message: error.message };
+  }
+
+  return { status: "published", slug: data.slug };
+}

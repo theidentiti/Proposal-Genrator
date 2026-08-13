@@ -1,4 +1,5 @@
 import type { LineItem } from "./settings/pricing-table";
+import type { Block } from "./block";
 
 export interface ComputedLineItem {
   id: string;
@@ -71,4 +72,23 @@ export function computePricingTotals(
   const totalMinor = subtotalMinor + taxMinor;
 
   return { lineItems: computedLineItems, subtotalMinor, taxMinor, totalMinor };
+}
+
+/**
+ * Sums every pricing_table block's total (at authored defaults, no
+ * client overrides) across a proposal's content. Used to keep
+ * proposals.total_amount_minor -- the summary column the dashboard list
+ * and payment flow read -- in sync with the actual block content,
+ * instead of letting it drift into a second, hand-entered number.
+ * Proposals with more than one pricing table (unusual, but not
+ * forbidden by the schema) sum across all of them.
+ */
+export function computeProposalTotalMinor(blocks: Block[]): number {
+  return blocks
+    .filter((block): block is Extract<Block, { type: "pricing_table" }> => block.type === "pricing_table")
+    .reduce(
+      (sum, block) =>
+        sum + computePricingTotals(block.settings.lineItems, block.settings.taxRatePercent).totalMinor,
+      0,
+    );
 }

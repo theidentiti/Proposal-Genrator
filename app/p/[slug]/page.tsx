@@ -104,6 +104,10 @@ export default async function PublicProposalPage({
             brandColor={proposal.brand_color}
             currency={proposal.currency}
             totalAmountMinor={proposal.total_amount_minor}
+            slug={slug}
+            proposalStatus={proposal.status}
+            signerName={proposal.signer_name}
+            signedAt={proposal.signed_at}
           />
         ))}
       </main>

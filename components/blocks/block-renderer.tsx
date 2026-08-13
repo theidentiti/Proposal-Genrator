@@ -32,6 +32,12 @@ export interface BlockRendererDispatchProps {
   /** Needed by pricing_table and payment blocks; harmless to always pass. */
   currency: string;
   totalAmountMinor: number;
+  /** Needed by the signature block on the public page to know where to
+   * submit and whether it's already signed; harmless to always pass. */
+  slug?: string;
+  proposalStatus?: string;
+  signerName?: string | null;
+  signedAt?: string | null;
 }
 
 /**
@@ -47,6 +53,10 @@ export function BlockRenderer({
   brandColor,
   currency,
   totalAmountMinor,
+  slug,
+  proposalStatus,
+  signerName,
+  signedAt,
 }: BlockRendererDispatchProps) {
   switch (block.type) {
     case "cover":
@@ -81,7 +91,17 @@ export function BlockRenderer({
     case "divider":
       return <DividerBlock block={block} editable={editable} onChange={onChange} />;
     case "signature":
-      return <SignatureBlock block={block} editable={editable} onChange={onChange} />;
+      return (
+        <SignatureBlock
+          block={block}
+          editable={editable}
+          onChange={onChange}
+          slug={slug}
+          proposalStatus={proposalStatus}
+          signerName={signerName}
+          signedAt={signedAt}
+        />
+      );
     case "payment":
       return (
         <PaymentBlock

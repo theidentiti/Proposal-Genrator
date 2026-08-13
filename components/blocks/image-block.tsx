@@ -24,7 +24,7 @@ export function ImageBlock({ block, editable, onChange }: BlockRendererProps<"im
         placeholder="Add a caption…"
         multiline={false}
         className="mt-2 text-center text-sm text-muted-foreground"
-        onChange={(caption) => onChange({ ...settings, caption })}
+        onChange={(caption) => onChange?.({ ...settings, caption })}
       />
     </figure>
   );

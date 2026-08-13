@@ -13,18 +13,18 @@ export function FaqBlock({ block, editable, onChange }: BlockRendererProps<"faq"
   const { settings } = block;
 
   function updateItem(id: string, patch: Partial<(typeof settings.items)[number]>) {
-    onChange({
+    onChange?.({
       ...settings,
       items: settings.items.map((i) => (i.id === id ? { ...i, ...patch } : i)),
     });
   }
 
   function removeItem(id: string) {
-    onChange({ ...settings, items: settings.items.filter((i) => i.id !== id) });
+    onChange?.({ ...settings, items: settings.items.filter((i) => i.id !== id) });
   }
 
   function addItem() {
-    onChange({
+    onChange?.({
       ...settings,
       items: [
         ...settings.items,
@@ -42,7 +42,7 @@ export function FaqBlock({ block, editable, onChange }: BlockRendererProps<"faq"
         placeholder="Frequently asked questions"
         multiline={false}
         className="mb-6 text-2xl font-semibold"
-        onChange={(heading) => onChange({ ...settings, heading })}
+        onChange={(heading) => onChange?.({ ...settings, heading })}
       />
       {editable ? (
         <div className="space-y-4">

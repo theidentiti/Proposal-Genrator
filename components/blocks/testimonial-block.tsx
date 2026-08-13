@@ -30,7 +30,7 @@ export function TestimonialBlock({
         value={settings.quote}
         placeholder="Add a testimonial…"
         className="mt-4 text-xl font-medium italic"
-        onChange={(quote) => onChange({ ...settings, quote })}
+        onChange={(quote) => onChange?.({ ...settings, quote })}
       />
       <EditableText
         as="p"
@@ -39,7 +39,7 @@ export function TestimonialBlock({
         placeholder="Author name"
         multiline={false}
         className="mt-4 text-sm font-semibold"
-        onChange={(authorName) => onChange({ ...settings, authorName })}
+        onChange={(authorName) => onChange?.({ ...settings, authorName })}
       />
       <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
         <EditableText
@@ -48,7 +48,7 @@ export function TestimonialBlock({
           value={settings.authorTitle ?? ""}
           placeholder="Title"
           multiline={false}
-          onChange={(authorTitle) => onChange({ ...settings, authorTitle })}
+          onChange={(authorTitle) => onChange?.({ ...settings, authorTitle })}
         />
         {(editable || (settings.authorTitle && settings.companyName)) && <span>,</span>}
         <EditableText
@@ -57,7 +57,7 @@ export function TestimonialBlock({
           value={settings.companyName ?? ""}
           placeholder="Company"
           multiline={false}
-          onChange={(companyName) => onChange({ ...settings, companyName })}
+          onChange={(companyName) => onChange?.({ ...settings, companyName })}
         />
       </div>
     </div>

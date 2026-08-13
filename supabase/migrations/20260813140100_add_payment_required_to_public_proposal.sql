@@ -2,8 +2,15 @@
 -- whether payment is required to complete acceptance, so it's added to
 -- get_public_proposal()'s projection. Same safety design as the original
 -- function (see 20260813120700's header comment) -- unchanged otherwise.
+--
+-- Postgres will not let CREATE OR REPLACE FUNCTION change a table-
+-- returning function's output columns ("cannot change return type of
+-- existing function... Row type defined by OUT parameters is
+-- different"). Adding a column here counts as a return-type change, so
+-- the old signature has to be dropped first.
+drop function if exists public.get_public_proposal(text);
 
-create or replace function public.get_public_proposal(p_slug text)
+create function public.get_public_proposal(p_slug text)
 returns table (
   title               text,
   client_name         text,

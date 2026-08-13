@@ -10,7 +10,7 @@ export function RichTextBlock({ block, editable, onChange }: BlockRendererProps<
         editable={editable}
         html={settings.html}
         placeholder="Start writing…"
-        onChange={(html) => onChange({ html })}
+        onChange={(html) => onChange?.({ html })}
       />
     </div>
   );

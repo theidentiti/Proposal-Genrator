@@ -1,3 +1,5 @@
+"use client";
+
 import type { Block } from "@/lib/blocks/block";
 import { CoverBlock } from "./cover-block";
 import { RichTextBlock } from "./richtext-block";
@@ -13,10 +15,19 @@ import { DividerBlock } from "./divider-block";
 import { SignatureBlock } from "./signature-block";
 import { PaymentBlock } from "./payment-block";
 
+// This is the client/server boundary for every block. The public page
+// (Prompt 6) renders <BlockRenderer> from a Server Component with
+// editable=false and no onChange -- React Server Components reject a
+// plain function passed as a prop across that boundary (even an unused
+// one), so the props crossing INTO this component must stay
+// serializable. Once we're inside this "use client" subtree, the
+// individual block components below are free to build normal closures
+// (e.g. `(text) => onChange?.({ ...settings, text })`) since nothing
+// past this point crosses a server/client boundary again.
 export interface BlockRendererDispatchProps {
   block: Block;
   editable: boolean;
-  onChange: (settings: Block["settings"]) => void;
+  onChange?: (settings: Block["settings"]) => void;
   brandColor?: string | null;
   /** Needed by pricing_table and payment blocks; harmless to always pass. */
   currency: string;

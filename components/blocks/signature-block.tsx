@@ -17,7 +17,7 @@ export function SignatureBlock({ block, editable, onChange }: BlockRendererProps
           editable={editable}
           value={settings.consentText}
           className="text-sm text-muted-foreground"
-          onChange={(consentText) => onChange({ consentText })}
+          onChange={(consentText) => onChange?.({ consentText })}
         />
         <div className="mx-auto mt-4 h-24 w-full max-w-sm rounded-md border bg-muted/40" />
         <p className="mt-2 text-xs text-muted-foreground">

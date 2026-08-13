@@ -1,8 +1,13 @@
 -- The public page needs brand_color/logo_url too (Prompt 6/7 use them
 -- for accents and the header). Same safety design as the original
 -- function -- unchanged otherwise.
+--
+-- Same reason as 20260813140100: CREATE OR REPLACE can't change a
+-- table-returning function's output columns, so the prior signature
+-- has to be dropped first.
+drop function if exists public.get_public_proposal(text);
 
-create or replace function public.get_public_proposal(p_slug text)
+create function public.get_public_proposal(p_slug text)
 returns table (
   title               text,
   client_name         text,

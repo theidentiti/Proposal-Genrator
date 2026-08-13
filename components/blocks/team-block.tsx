@@ -7,18 +7,18 @@ export function TeamBlock({ block, editable, onChange }: BlockRendererProps<"tea
   const { settings } = block;
 
   function updateMember(id: string, patch: Partial<(typeof settings.members)[number]>) {
-    onChange({
+    onChange?.({
       ...settings,
       members: settings.members.map((m) => (m.id === id ? { ...m, ...patch } : m)),
     });
   }
 
   function removeMember(id: string) {
-    onChange({ ...settings, members: settings.members.filter((m) => m.id !== id) });
+    onChange?.({ ...settings, members: settings.members.filter((m) => m.id !== id) });
   }
 
   function addMember() {
-    onChange({
+    onChange?.({
       ...settings,
       members: [...settings.members, { id: crypto.randomUUID(), name: "New team member" }],
     });
@@ -33,7 +33,7 @@ export function TeamBlock({ block, editable, onChange }: BlockRendererProps<"tea
         placeholder="Meet the team"
         multiline={false}
         className="mb-6 text-center text-2xl font-semibold"
-        onChange={(heading) => onChange({ ...settings, heading })}
+        onChange={(heading) => onChange?.({ ...settings, heading })}
       />
       <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
         {settings.members.map((member) => (

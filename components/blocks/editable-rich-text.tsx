@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 interface EditableRichTextProps {
   html: string;
-  onChange: (html: string) => void;
+  onChange?: (html: string) => void;
   editable: boolean;
   className?: string;
   placeholder?: string;
@@ -38,7 +38,7 @@ export function EditableRichText({
   }, [html]);
 
   function commit() {
-    if (ref.current) onChange(ref.current.innerHTML);
+    if (ref.current) onChange?.(ref.current.innerHTML);
   }
 
   function format(command: "bold" | "italic" | "insertUnorderedList") {

@@ -7,18 +7,18 @@ export function TimelineBlock({ block, editable, onChange }: BlockRendererProps<
   const { settings } = block;
 
   function updateMilestone(id: string, patch: Partial<(typeof settings.milestones)[number]>) {
-    onChange({
+    onChange?.({
       ...settings,
       milestones: settings.milestones.map((m) => (m.id === id ? { ...m, ...patch } : m)),
     });
   }
 
   function removeMilestone(id: string) {
-    onChange({ ...settings, milestones: settings.milestones.filter((m) => m.id !== id) });
+    onChange?.({ ...settings, milestones: settings.milestones.filter((m) => m.id !== id) });
   }
 
   function addMilestone() {
-    onChange({
+    onChange?.({
       ...settings,
       milestones: [...settings.milestones, { id: crypto.randomUUID(), label: "New milestone" }],
     });
@@ -33,7 +33,7 @@ export function TimelineBlock({ block, editable, onChange }: BlockRendererProps<
         placeholder="Timeline"
         multiline={false}
         className="mb-6 text-2xl font-semibold"
-        onChange={(heading) => onChange({ ...settings, heading })}
+        onChange={(heading) => onChange?.({ ...settings, heading })}
       />
       <ol className="space-y-6 border-l pl-6">
         {settings.milestones.map((milestone) => (

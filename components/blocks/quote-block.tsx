@@ -12,7 +12,7 @@ export function QuoteBlock({ block, editable, onChange }: BlockRendererProps<"qu
         value={settings.text}
         placeholder="Add a quote…"
         className="text-2xl font-medium italic"
-        onChange={(text) => onChange({ ...settings, text })}
+        onChange={(text) => onChange?.({ ...settings, text })}
       />
       <EditableText
         as="p"
@@ -21,7 +21,7 @@ export function QuoteBlock({ block, editable, onChange }: BlockRendererProps<"qu
         placeholder="Add an attribution…"
         multiline={false}
         className="mt-4 text-sm text-muted-foreground"
-        onChange={(attribution) => onChange({ ...settings, attribution })}
+        onChange={(attribution) => onChange?.({ ...settings, attribution })}
       />
     </div>
   );

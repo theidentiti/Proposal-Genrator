@@ -29,18 +29,18 @@ export function PricingTableBlock({
   const totals = computePricingTotals(settings.lineItems, settings.taxRatePercent, overrides);
 
   function updateItem(id: string, patch: Partial<(typeof settings.lineItems)[number]>) {
-    onChange({
+    onChange?.({
       ...settings,
       lineItems: settings.lineItems.map((item) => (item.id === id ? { ...item, ...patch } : item)),
     });
   }
 
   function removeItem(id: string) {
-    onChange({ ...settings, lineItems: settings.lineItems.filter((item) => item.id !== id) });
+    onChange?.({ ...settings, lineItems: settings.lineItems.filter((item) => item.id !== id) });
   }
 
   function addItem() {
-    onChange({
+    onChange?.({
       ...settings,
       lineItems: [
         ...settings.lineItems,

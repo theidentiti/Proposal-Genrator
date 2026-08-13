@@ -24,7 +24,7 @@ export function CoverBlock({ block, editable, onChange }: BlockRendererProps<"co
         placeholder="Add a headline…"
         multiline={false}
         className="max-w-2xl text-4xl font-semibold tracking-tight"
-        onChange={(headline) => onChange({ ...settings, headline })}
+        onChange={(headline) => onChange?.({ ...settings, headline })}
       />
       <EditableText
         as="p"
@@ -33,7 +33,7 @@ export function CoverBlock({ block, editable, onChange }: BlockRendererProps<"co
         placeholder="Add a subhead…"
         multiline={false}
         className="max-w-xl text-lg text-white/80"
-        onChange={(subhead) => onChange({ ...settings, subhead })}
+        onChange={(subhead) => onChange?.({ ...settings, subhead })}
       />
     </div>
   );

@@ -101,7 +101,6 @@ export default async function PublicProposalPage({
             key={block.id}
             block={block}
             editable={false}
-            onChange={() => {}}
             brandColor={proposal.brand_color}
             currency={proposal.currency}
             totalAmountMinor={proposal.total_amount_minor}

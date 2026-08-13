@@ -200,7 +200,6 @@ export function ProposalEditor({
                 key={block.id}
                 block={block}
                 editable={false}
-                onChange={() => {}}
                 brandColor={settings.brandColor}
                 currency={settings.currency}
                 totalAmountMinor={totalAmountMinor}

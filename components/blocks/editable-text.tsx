@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 interface EditableTextProps {
   value: string;
-  onChange: (value: string) => void;
+  onChange?: (value: string) => void;
   editable: boolean;
   as?: "div" | "span" | "h1" | "h2" | "h3" | "p";
   className?: string;
@@ -66,11 +66,11 @@ export function EditableText({
       onBlur={() => {
         isFocused.current = false;
         if (ref.current && ref.current.textContent !== value) {
-          onChange(ref.current.textContent ?? "");
+          onChange?.(ref.current.textContent ?? "");
         }
       }}
       onInput={() => {
-        if (ref.current) onChange(ref.current.textContent ?? "");
+        if (ref.current) onChange?.(ref.current.textContent ?? "");
       }}
       onKeyDown={(e) => {
         if (!multiline && e.key === "Enter") {

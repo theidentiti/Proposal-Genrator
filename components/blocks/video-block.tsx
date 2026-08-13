@@ -17,7 +17,7 @@ export function VideoBlock({ block, editable, onChange }: BlockRendererProps<"vi
   const embedUrl = toEmbedUrl(settings.url);
 
   return (
-    <figure className="mx-auto max-w-2xl px-8 py-4">
+    <figure className="mx-auto max-w-2xl px-4 sm:px-8 py-4">
       {embedUrl ? (
         <div className="aspect-video w-full overflow-hidden rounded-md">
           <iframe

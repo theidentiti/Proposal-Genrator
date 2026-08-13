@@ -25,7 +25,7 @@ export function TimelineBlock({ block, editable, onChange }: BlockRendererProps<
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-8 py-10">
+    <div className="mx-auto max-w-2xl px-4 sm:px-8 py-10">
       <EditableText
         as="h2"
         editable={editable}

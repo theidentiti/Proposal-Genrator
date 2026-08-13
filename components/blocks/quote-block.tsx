@@ -5,7 +5,7 @@ export function QuoteBlock({ block, editable, onChange }: BlockRendererProps<"qu
   const { settings } = block;
 
   return (
-    <div className="mx-auto max-w-2xl px-8 py-10 text-center">
+    <div className="mx-auto max-w-2xl px-4 sm:px-8 py-10 text-center">
       <EditableText
         as="p"
         editable={editable}

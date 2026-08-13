@@ -10,7 +10,7 @@ export function SignatureBlock({ block, editable, onChange }: BlockRendererProps
   const { settings } = block;
 
   return (
-    <div className="mx-auto max-w-2xl px-8 py-10">
+    <div id="sign" className="mx-auto max-w-2xl scroll-mt-20 px-4 py-10 sm:px-8">
       <div className="rounded-md border border-dashed p-6 text-center">
         <EditableText
           as="p"

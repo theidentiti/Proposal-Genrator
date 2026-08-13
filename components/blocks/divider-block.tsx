@@ -8,7 +8,7 @@ export function DividerBlock({ block }: BlockRendererProps<"divider">) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-8 py-6">
+    <div className="mx-auto max-w-2xl px-4 sm:px-8 py-6">
       <hr className="border-border" />
     </div>
   );

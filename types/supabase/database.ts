@@ -35,7 +35,12 @@ import type {
   ProposalEventsUpdate,
 } from "./tables/proposal-events";
 import type { PaymentProvider, PaymentStatus, ProposalStatus } from "./enums";
-import type { GetPublicProposalArgs, GetPublicProposalRow } from "./functions";
+import type {
+  GetPublicProposalArgs,
+  GetPublicProposalRow,
+  GetProposalVisibilityArgs,
+  GetProposalVisibilityReturns,
+} from "./functions";
 
 export type Json =
   | string
@@ -100,6 +105,10 @@ export interface Database {
       get_public_proposal: {
         Args: GetPublicProposalArgs;
         Returns: GetPublicProposalRow[];
+      };
+      get_proposal_visibility: {
+        Args: GetProposalVisibilityArgs;
+        Returns: GetProposalVisibilityReturns;
       };
     };
     Enums: {

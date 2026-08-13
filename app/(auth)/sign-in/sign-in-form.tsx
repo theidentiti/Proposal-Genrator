@@ -80,7 +80,7 @@ export function SignInForm() {
           type="button"
           onClick={() => setMode("password")}
           className={`rounded px-3 py-1.5 transition-colors ${
-            mode === "password" ? "bg-background shadow-sm" : "text-muted-foreground"
+            mode === "password" ? "bg-background shadow-sm" : "text-foreground/70"
           }`}
         >
           Password
@@ -89,7 +89,7 @@ export function SignInForm() {
           type="button"
           onClick={() => setMode("magic-link")}
           className={`rounded px-3 py-1.5 transition-colors ${
-            mode === "magic-link" ? "bg-background shadow-sm" : "text-muted-foreground"
+            mode === "magic-link" ? "bg-background shadow-sm" : "text-foreground/70"
           }`}
         >
           Magic link

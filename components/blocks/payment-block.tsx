@@ -29,7 +29,7 @@ export function PaymentBlock({ block, currency, totalAmountMinor }: PaymentBlock
         : "Deposit due";
 
   return (
-    <div className="mx-auto max-w-2xl px-8 py-10">
+    <div id="pay" className="mx-auto max-w-2xl scroll-mt-20 px-4 py-10 sm:px-8">
       <div className="rounded-md border border-dashed p-6 text-center">
         <p className="text-sm text-muted-foreground">{label}</p>
         <p className="mt-1 text-3xl font-semibold">{formatMoney(amountMinor, currency)}</p>

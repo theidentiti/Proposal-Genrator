@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 // and route somewhere sensible.
 export default function Home() {
   return (
-    <div className="flex flex-1 items-center justify-center px-4">
+    <main className="flex flex-1 items-center justify-center px-4">
       <div className="space-y-6 text-center">
         <h1 className="text-3xl font-semibold tracking-tight">Proposal Generator</h1>
         <p className="mx-auto max-w-md text-muted-foreground">
@@ -17,6 +17,6 @@ export default function Home() {
           <Button variant="outline" render={<Link href="/sign-in">Sign in</Link>} />
         </div>
       </div>
-    </div>
+    </main>
   );
 }

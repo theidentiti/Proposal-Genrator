@@ -10,7 +10,7 @@ export function CoverBlock({ block, editable, onChange }: BlockRendererProps<"co
 
   return (
     <div
-      className="flex min-h-[320px] flex-col items-center justify-center gap-4 px-8 py-16 text-center text-white"
+      className="flex min-h-[320px] flex-col items-center justify-center gap-4 px-4 sm:px-8 py-16 text-center text-white"
       style={backgroundStyle}
     >
       {settings.clientLogoUrl && (

@@ -29,3 +29,11 @@ export type GetPublicProposalRow = {
   brand_color: string | null;
   logo_url: string | null;
 };
+
+// Mirrors public.get_proposal_visibility(text) in
+// supabase/migrations/20260813150000_add_proposal_visibility_function.sql.
+export type GetProposalVisibilityArgs = {
+  p_slug: string;
+};
+
+export type GetProposalVisibilityReturns = "expired" | null;

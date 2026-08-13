@@ -14,7 +14,7 @@ export function ImageBlock({ block, editable, onChange }: BlockRendererProps<"im
   }
 
   return (
-    <figure className="mx-auto max-w-2xl px-8 py-4">
+    <figure className="mx-auto max-w-2xl px-4 sm:px-8 py-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={settings.url} alt={settings.alt} className="w-full rounded-md object-cover" />
       <EditableText

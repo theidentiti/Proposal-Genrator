@@ -9,7 +9,7 @@ export function TestimonialBlock({
   const { settings } = block;
 
   return (
-    <div className="mx-auto max-w-2xl px-8 py-10 text-center">
+    <div className="mx-auto max-w-2xl px-4 sm:px-8 py-10 text-center">
       <div className="flex items-center justify-center gap-3">
         {settings.authorAvatarUrl && (
           // eslint-disable-next-line @next/next/no-img-element

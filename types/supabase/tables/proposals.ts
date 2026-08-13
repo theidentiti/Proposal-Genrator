@@ -1,7 +1,9 @@
 import type { Json } from "../database";
 import type { ProposalStatus } from "../enums";
 
-export interface ProposalsRow {
+// `type`, not `interface` -- see profiles.ts's header comment for why.
+
+export type ProposalsRow = {
   id: string;
   owner_id: string;
   title: string;
@@ -21,9 +23,9 @@ export interface ProposalsRow {
   published_at: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface ProposalsInsert {
+export type ProposalsInsert = {
   id?: string;
   owner_id: string;
   title: string;
@@ -39,9 +41,9 @@ export interface ProposalsInsert {
   published_at?: string | null;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface ProposalsUpdate {
+export type ProposalsUpdate = {
   id?: string;
   owner_id?: string;
   title?: string;
@@ -56,4 +58,4 @@ export interface ProposalsUpdate {
   published_at?: string | null;
   created_at?: string;
   updated_at?: string;
-}
+};

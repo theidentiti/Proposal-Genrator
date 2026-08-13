@@ -1,4 +1,6 @@
-export interface ProposalViewsRow {
+// `type`, not `interface` -- see profiles.ts's header comment for why.
+
+export type ProposalViewsRow = {
   id: string;
   proposal_id: string;
   viewed_at: string;
@@ -6,22 +8,22 @@ export interface ProposalViewsRow {
   ip: string | null;
   user_agent: string | null;
   referrer: string | null;
-}
+};
 
-export interface ProposalViewsInsert {
+export type ProposalViewsInsert = {
   id?: string;
   proposal_id: string;
   viewed_at?: string;
   ip?: string | null;
   user_agent?: string | null;
   referrer?: string | null;
-}
+};
 
-export interface ProposalViewsUpdate {
+export type ProposalViewsUpdate = {
   id?: string;
   proposal_id?: string;
   viewed_at?: string;
   ip?: string | null;
   user_agent?: string | null;
   referrer?: string | null;
-}
+};

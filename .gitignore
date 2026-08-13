@@ -18,5 +18,9 @@ supabase/.temp
 # misc
 .DS_Store
 *.log
+*.pem
 npm-debug.log*
 .vercel
+coverage/
+*.tsbuildinfo
+next-env.d.ts

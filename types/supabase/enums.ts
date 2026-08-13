@@ -8,7 +8,8 @@ export type ProposalStatus =
   | "signed"
   | "paid"
   | "expired"
-  | "declined";
+  | "declined"
+  | "archived";
 
 export type PaymentProvider = "paystack" | "stripe";
 

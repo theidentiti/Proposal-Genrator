@@ -1,4 +1,13 @@
-export interface ProfilesRow {
+// Row/Insert/Update are `type`, not `interface`, deliberately: postgrest-js
+// checks these against `Record<string, unknown>` inside a conditional
+// type, and TypeScript only synthesizes the implicit index signature that
+// check needs for type-literal aliases, not for `interface` declarations.
+// An `interface` here silently collapses every query's inferred type to
+// `never` -- confirmed by isolating the exact failure against
+// @supabase/supabase-js's source during Prompt 3. Keep every file in this
+// directory using `type`, never `interface`.
+
+export type ProfilesRow = {
   id: string;
   company_name: string | null;
   logo_url: string | null;
@@ -6,9 +15,9 @@ export interface ProfilesRow {
   default_currency: string;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface ProfilesInsert {
+export type ProfilesInsert = {
   // No default in SQL: must match the auth.users row this profile belongs
   // to (normally supplied by the handle_new_user() trigger, not app code).
   id: string;
@@ -18,9 +27,9 @@ export interface ProfilesInsert {
   default_currency?: string;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface ProfilesUpdate {
+export type ProfilesUpdate = {
   id?: string;
   company_name?: string | null;
   logo_url?: string | null;
@@ -28,4 +37,4 @@ export interface ProfilesUpdate {
   default_currency?: string;
   created_at?: string;
   updated_at?: string;
-}
+};

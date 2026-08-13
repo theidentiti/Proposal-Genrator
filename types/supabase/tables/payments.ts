@@ -1,7 +1,9 @@
 import type { Json } from "../database";
 import type { PaymentProvider, PaymentStatus } from "../enums";
 
-export interface PaymentsRow {
+// `type`, not `interface` -- see profiles.ts's header comment for why.
+
+export type PaymentsRow = {
   id: string;
   proposal_id: string;
   provider: PaymentProvider;
@@ -13,9 +15,9 @@ export interface PaymentsRow {
   raw_payload: Json | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface PaymentsInsert {
+export type PaymentsInsert = {
   id?: string;
   proposal_id: string;
   provider: PaymentProvider;
@@ -26,9 +28,9 @@ export interface PaymentsInsert {
   raw_payload?: Json | null;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface PaymentsUpdate {
+export type PaymentsUpdate = {
   id?: string;
   proposal_id?: string;
   provider?: PaymentProvider;
@@ -39,4 +41,4 @@ export interface PaymentsUpdate {
   raw_payload?: Json | null;
   created_at?: string;
   updated_at?: string;
-}
+};

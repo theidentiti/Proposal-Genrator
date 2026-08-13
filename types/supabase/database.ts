@@ -52,36 +52,47 @@ export interface Database {
         Row: ProfilesRow;
         Insert: ProfilesInsert;
         Update: ProfilesUpdate;
+        // Empty: this hand-authored schema doesn't model FK relationship
+        // metadata. Required by @supabase/postgrest-js's GenericTable
+        // constraint -- omitting it entirely breaks type inference on
+        // every query (collapses to `never`), it's not just decorative.
+        Relationships: [];
       };
       templates: {
         Row: TemplatesRow;
         Insert: TemplatesInsert;
         Update: TemplatesUpdate;
+        Relationships: [];
       };
       proposals: {
         Row: ProposalsRow;
         Insert: ProposalsInsert;
         Update: ProposalsUpdate;
+        Relationships: [];
       };
       proposal_views: {
         Row: ProposalViewsRow;
         Insert: ProposalViewsInsert;
         Update: ProposalViewsUpdate;
+        Relationships: [];
       };
       signatures: {
         Row: SignaturesRow;
         Insert: SignaturesInsert;
         Update: SignaturesUpdate;
+        Relationships: [];
       };
       payments: {
         Row: PaymentsRow;
         Insert: PaymentsInsert;
         Update: PaymentsUpdate;
+        Relationships: [];
       };
       proposal_events: {
         Row: ProposalEventsRow;
         Insert: ProposalEventsInsert;
         Update: ProposalEventsUpdate;
+        Relationships: [];
       };
     };
     Views: Record<string, never>;

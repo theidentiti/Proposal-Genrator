@@ -1,4 +1,6 @@
-export interface SignaturesRow {
+// `type`, not `interface` -- see profiles.ts's header comment for why.
+
+export type SignaturesRow = {
   id: string;
   proposal_id: string;
   signer_name: string;
@@ -8,9 +10,9 @@ export interface SignaturesRow {
   ip: string | null;
   user_agent: string | null;
   consent_text: string;
-}
+};
 
-export interface SignaturesInsert {
+export type SignaturesInsert = {
   id?: string;
   proposal_id: string;
   signer_name: string;
@@ -20,9 +22,9 @@ export interface SignaturesInsert {
   ip?: string | null;
   user_agent?: string | null;
   consent_text: string;
-}
+};
 
-export interface SignaturesUpdate {
+export type SignaturesUpdate = {
   id?: string;
   proposal_id?: string;
   signer_name?: string;
@@ -32,4 +34,4 @@ export interface SignaturesUpdate {
   ip?: string | null;
   user_agent?: string | null;
   consent_text?: string;
-}
+};

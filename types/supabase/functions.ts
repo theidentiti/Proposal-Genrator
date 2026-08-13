@@ -1,5 +1,5 @@
 import type { Json } from "./database";
-import type { ProposalStatus } from "./enums";
+import type { PaymentProvider, PaymentStatus, ProposalStatus } from "./enums";
 
 // `type`, not `interface` -- Args is checked against
 // `Record<string, unknown> | never` by postgrest-js inside a conditional
@@ -56,4 +56,21 @@ export type RecordSignatureArgs = {
 export type RecordSignatureRow = {
   already_signed: boolean;
   signed_at: string;
+};
+
+// Mirrors public.record_payment_result(...) in
+// supabase/migrations/20260813170000_add_record_payment_result_function.sql.
+// Service-role only.
+export type RecordPaymentResultArgs = {
+  p_provider: PaymentProvider;
+  p_provider_reference: string;
+  p_status: PaymentStatus;
+  p_amount_minor: number;
+  p_currency: string;
+  p_raw_payload: Json;
+};
+
+export type RecordPaymentResultRow = {
+  already_processed: boolean;
+  proposal_id: string | null;
 };

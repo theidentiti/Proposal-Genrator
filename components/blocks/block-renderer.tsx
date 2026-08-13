@@ -110,6 +110,8 @@ export function BlockRenderer({
           onChange={onChange}
           currency={currency}
           totalAmountMinor={totalAmountMinor}
+          slug={slug}
+          proposalStatus={proposalStatus}
         />
       );
   }

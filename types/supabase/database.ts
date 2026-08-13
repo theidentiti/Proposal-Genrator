@@ -42,6 +42,8 @@ import type {
   GetProposalVisibilityReturns,
   RecordSignatureArgs,
   RecordSignatureRow,
+  RecordPaymentResultArgs,
+  RecordPaymentResultRow,
 } from "./functions";
 
 export type Json =
@@ -115,6 +117,10 @@ export interface Database {
       record_signature: {
         Args: RecordSignatureArgs;
         Returns: RecordSignatureRow[];
+      };
+      record_payment_result: {
+        Args: RecordPaymentResultArgs;
+        Returns: RecordPaymentResultRow[];
       };
     };
     Enums: {

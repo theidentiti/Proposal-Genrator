@@ -1,0 +1,26 @@
+-- SECURITY FIX, found during Prompt 12's authorization audit: Postgres
+-- grants EXECUTE on a newly created function to PUBLIC by default,
+-- which includes anon and authenticated. record_signature (20260813
+-- 160300) and record_payment_result (20260813170000) were created
+-- without an explicit REVOKE, unlike get_public_proposal and
+-- get_proposal_visibility, which correctly did REVOKE ALL ... FROM
+-- PUBLIC + GRANT EXECUTE back to anon/authenticated on purpose.
+--
+-- The practical impact, confirmed live before this fix: an anonymous
+-- caller with only the public anon key could call record_signature
+-- directly via PostgREST's /rpc/ endpoint and forge a fully-populated
+-- signature on ANY proposal -- including a draft never meant to be
+-- signable -- completely bypassing app/p/[slug]/sign/route.ts's
+-- validation (published/unexpired/undeclined checks, server-derived
+-- consent text, actual image upload). record_payment_result had the
+-- same exposure for forging a "succeeded" payment and flipping a
+-- proposal to 'paid' without any money moving, bypassing webhook
+-- signature verification entirely.
+--
+-- These two functions are service-role-only by design (see each
+-- function's own migration) -- the fix is exactly what those functions'
+-- comments already claimed was true but the SQL never actually
+-- enforced: no grant to anon or authenticated at all. The service role
+-- is unaffected (it bypasses grants/RLS regardless).
+revoke all on function public.record_signature(uuid, text, text, text, inet, text, text) from public;
+revoke all on function public.record_payment_result(public.payment_provider, text, public.payment_status, bigint, text, jsonb) from public;

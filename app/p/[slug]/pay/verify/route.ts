@@ -3,6 +3,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyRequestSchema } from "@/lib/validations/payment";
 import { getAdapter } from "@/lib/payments/get-adapter";
 import { notifyPaymentSucceeded } from "@/lib/payments/notify-payment-result";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
+
+const RATE_LIMIT = 10;
+const RATE_LIMIT_WINDOW_SECONDS = 600;
 
 // Verify-on-return fallback (Prompt 10): the payer can land back on the
 // proposal page before the webhook has been delivered and processed.
@@ -15,6 +19,15 @@ export async function POST(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
+
+  const ipForLimit = getClientIp(request);
+  const limitResult = rateLimit(`pay-verify:${ipForLimit}`, RATE_LIMIT, RATE_LIMIT_WINDOW_SECONDS);
+  if (!limitResult.allowed) {
+    return NextResponse.json(
+      { error: "Too many attempts. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(limitResult.retryAfterSeconds) } },
+    );
+  }
 
   let body: unknown;
   try {

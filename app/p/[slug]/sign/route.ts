@@ -6,8 +6,11 @@ import { generateAndStoreProposalPdf, getSignedProposalPdfUrl } from "@/lib/pdf/
 import { getOwnerContact } from "@/lib/email/get-owner-contact";
 import { sendNotificationEmail } from "@/lib/email/send-notification";
 import { signedConfirmationEmail } from "@/lib/email/templates/signed-confirmation";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 const DEFAULT_CONSENT_TEXT = "By signing below, I agree to the terms outlined in this proposal.";
+const RATE_LIMIT = 5;
+const RATE_LIMIT_WINDOW_SECONDS = 600;
 
 // Captures a simple electronic signature: signer name/email, a drawn or
 // typed signature image, timestamp, IP, user agent, and a snapshot of
@@ -22,6 +25,15 @@ export async function POST(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
+
+  const ipForLimit = getClientIp(request);
+  const limitResult = rateLimit(`sign:${ipForLimit}`, RATE_LIMIT, RATE_LIMIT_WINDOW_SECONDS);
+  if (!limitResult.allowed) {
+    return NextResponse.json(
+      { error: "Too many attempts. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(limitResult.retryAfterSeconds) } },
+    );
+  }
 
   let body: unknown;
   try {

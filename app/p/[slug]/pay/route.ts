@@ -5,6 +5,10 @@ import { proposalContentSchema } from "@/lib/blocks/block";
 import { computePaymentAmountMinor } from "@/lib/blocks/payment-amount";
 import { getProviderForCurrency } from "@/lib/payments/provider-map";
 import { getAdapter } from "@/lib/payments/get-adapter";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
+
+const RATE_LIMIT = 5;
+const RATE_LIMIT_WINDOW_SECONDS = 600;
 
 // Initializes a checkout session. Always server-side, per Prompt 10 --
 // never in the browser, and never trusting a client-supplied amount:
@@ -16,6 +20,15 @@ export async function POST(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
+
+  const ipForLimit = getClientIp(request);
+  const limitResult = rateLimit(`pay:${ipForLimit}`, RATE_LIMIT, RATE_LIMIT_WINDOW_SECONDS);
+  if (!limitResult.allowed) {
+    return NextResponse.json(
+      { error: "Too many attempts. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(limitResult.retryAfterSeconds) } },
+    );
+  }
 
   let body: unknown;
   try {

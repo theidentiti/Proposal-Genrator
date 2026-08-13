@@ -1,0 +1,27 @@
+-- Follow-up to 20260813190000, which turned out to be an INCOMPLETE
+-- fix -- confirmed by directly querying pg_proc.proacl against the live
+-- database after applying it. `REVOKE ALL ... FROM PUBLIC` only removes
+-- a privilege granted to the PUBLIC pseudo-role itself. It does nothing
+-- about privileges anon/authenticated hold as their OWN explicit grants.
+--
+-- And they did hold their own explicit grants: this session's default
+-- privileges on this Supabase project apparently grant EXECUTE on newly
+-- created functions to anon, authenticated, AND service_role
+-- automatically (confirmed by inspecting proacl directly -- this wasn't
+-- something documented anywhere I could find, and Prompt 1 explicitly
+-- flagged "whether hand-written-migration objects get default grants"
+-- as unverified. Now it's verified, for functions specifically: yes,
+-- by default, on this project). That's exactly why get_public_proposal
+-- and get_proposal_visibility "worked" without me needing to debug
+-- their grants -- not because my explicit GRANT EXECUTE TO anon,
+-- authenticated in those migrations was load-bearing, but because the
+-- default privilege already covered it. It's also exactly why
+-- record_signature and record_payment_result were silently callable by
+-- anon the whole time: I only ever reasoned about the SERVICE ROLE
+-- not needing an explicit grant (correct) and never separately
+-- confirmed anon/authenticated's default access on a function I never
+-- intended them to touch at all.
+--
+-- The actual fix: revoke EXECUTE from anon and authenticated by name.
+revoke execute on function public.record_signature(uuid, text, text, text, inet, text, text) from anon, authenticated;
+revoke execute on function public.record_payment_result(public.payment_provider, text, public.payment_status, bigint, text, jsonb) from anon, authenticated;

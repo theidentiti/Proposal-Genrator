@@ -1,0 +1,13 @@
+-- Extensions this schema depends on.
+--
+-- pgcrypto provides gen_random_bytes(), used for generating unguessable
+-- proposal slugs. It is enabled explicitly rather than assumed present.
+--
+-- UNVERIFIED: gen_random_uuid() (used for primary keys below) is assumed
+-- available from Postgres core (moved there in PG13) without needing this
+-- extension. The exact Postgres major version this project will run on has
+-- not been confirmed against a live Supabase instance. If it turns out to
+-- be older than PG13, pgcrypto (already enabled here) also provides a
+-- gen_random_uuid() implementation, so this is a low-risk fallback either
+-- way -- but this assumption should be smoke-tested against a real project.
+create extension if not exists pgcrypto with schema extensions;

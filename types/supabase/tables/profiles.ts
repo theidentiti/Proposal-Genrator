@@ -13,6 +13,12 @@ export type ProfilesRow = {
   logo_url: string | null;
   brand_color: string | null;
   default_currency: string;
+  // Added by 20260813180100 -- see that migration for why these three
+  // and not a JSONB blob, and why other notification emails aren't
+  // gated by them.
+  notify_on_view: boolean;
+  notify_on_signed: boolean;
+  notify_on_payment: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -25,6 +31,9 @@ export type ProfilesInsert = {
   logo_url?: string | null;
   brand_color?: string | null;
   default_currency?: string;
+  notify_on_view?: boolean;
+  notify_on_signed?: boolean;
+  notify_on_payment?: boolean;
   created_at?: string;
   updated_at?: string;
 };
@@ -35,6 +44,9 @@ export type ProfilesUpdate = {
   logo_url?: string | null;
   brand_color?: string | null;
   default_currency?: string;
+  notify_on_view?: boolean;
+  notify_on_signed?: boolean;
+  notify_on_payment?: boolean;
   created_at?: string;
   updated_at?: string;
 };

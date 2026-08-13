@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import crypto from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { notifyPaymentSucceeded } from "@/lib/payments/notify-payment-result";
 
 // Paystack webhook endpoint URL to configure in the Dashboard:
 //   https://<your-domain>/api/webhooks/paystack
@@ -47,16 +48,25 @@ export async function POST(request: NextRequest) {
   // not independently confirmed against Paystack's docs in this session
   // -- deliberately not handled rather than guessed at.
   if (event.event === "charge.success" && event.data?.status === "success") {
-    const { error } = await admin.rpc("record_payment_result", {
+    const amountMinor = Number(event.data.amount);
+    const currency = String(event.data.currency ?? "NGN").toUpperCase();
+
+    const { data, error } = await admin.rpc("record_payment_result", {
       p_provider: "paystack",
       p_provider_reference: String(event.data.reference),
       p_status: "succeeded",
-      p_amount_minor: Number(event.data.amount),
-      p_currency: String(event.data.currency ?? "NGN").toUpperCase(),
+      p_amount_minor: amountMinor,
+      p_currency: currency,
       p_raw_payload: event as never,
     });
     if (error) {
       console.error("paystack webhook: record_payment_result failed:", error.message);
+    } else {
+      const row = data?.[0];
+      if (row && !row.already_processed && row.proposal_id) {
+        const proposalId = row.proposal_id;
+        after(() => notifyPaymentSucceeded(proposalId, amountMinor, currency));
+      }
     }
   }
 

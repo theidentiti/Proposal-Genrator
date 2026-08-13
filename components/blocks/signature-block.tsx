@@ -98,9 +98,15 @@ export function SignatureBlock({
           <p className="font-medium">Signed by {displayName}</p>
           <p className="text-sm text-muted-foreground">{displayDate}</p>
           <p className="mt-3 text-sm text-muted-foreground">{settings.consentText}</p>
-          <Button type="button" variant="outline" size="sm" className="mt-4" disabled>
-            Download PDF (coming soon)
-          </Button>
+          {slug && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-4"
+              render={<a href={`/p/${slug}/pdf`}>Download PDF</a>}
+            />
+          )}
         </div>
       </div>
     );

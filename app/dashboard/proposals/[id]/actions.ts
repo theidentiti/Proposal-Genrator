@@ -1,7 +1,11 @@
 "use server";
 
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { proposalContentSchema } from "@/lib/blocks/block";
+import { getOwnerContact } from "@/lib/email/get-owner-contact";
+import { sendNotificationEmail } from "@/lib/email/send-notification";
+import { proposalSentEmail } from "@/lib/email/templates/proposal-sent";
 
 export interface ProposalPatch {
   title?: string;
@@ -87,18 +91,20 @@ export async function publishProposalAction(id: string): Promise<PublishProposal
 
   const { data: current, error: fetchError } = await supabase
     .from("proposals")
-    .select("status")
+    .select("status, owner_id, title, client_name, client_email")
     .eq("id", id)
     .single();
   if (fetchError) {
     return { status: "error", message: fetchError.message };
   }
 
+  const isFirstPublish = current.status === "draft";
+
   const { data, error } = await supabase
     .from("proposals")
     .update({
       published_at: new Date().toISOString(),
-      status: current.status === "draft" ? "sent" : current.status,
+      status: isFirstPublish ? "sent" : current.status,
     })
     .eq("id", id)
     .select("slug")
@@ -106,6 +112,28 @@ export async function publishProposalAction(id: string): Promise<PublishProposal
 
   if (error) {
     return { status: "error", message: error.message };
+  }
+
+  // Only on the actual draft -> sent transition, not a republish (e.g.
+  // after editing an already-live proposal) -- otherwise the client
+  // would get a fresh "sent to you" email every time the owner tweaks
+  // something.
+  if (isFirstPublish && current.client_email) {
+    const slug = data.slug;
+    after(async () => {
+      const owner = await getOwnerContact(current.owner_id);
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+      const { subject, html } = proposalSentEmail({
+        clientName: current.client_name,
+        senderName: owner?.senderName ?? "Your proposal sender",
+        proposalTitle: current.title,
+        proposalUrl: `${siteUrl}/p/${slug}`,
+      });
+      await sendNotificationEmail(
+        { to: current.client_email as string, subject, html },
+        { proposalId: id, eventType: "proposal_sent" },
+      );
+    });
   }
 
   return { status: "published", slug: data.slug };

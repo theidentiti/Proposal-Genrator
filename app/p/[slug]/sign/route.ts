@@ -1,7 +1,11 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { signRequestSchema } from "@/lib/validations/signature";
 import { proposalContentSchema } from "@/lib/blocks/block";
+import { generateAndStoreProposalPdf, getSignedProposalPdfUrl } from "@/lib/pdf/proposal-pdf-storage";
+import { getOwnerContact } from "@/lib/email/get-owner-contact";
+import { sendNotificationEmail } from "@/lib/email/send-notification";
+import { signedConfirmationEmail } from "@/lib/email/templates/signed-confirmation";
 
 const DEFAULT_CONSENT_TEXT = "By signing below, I agree to the terms outlined in this proposal.";
 
@@ -38,7 +42,7 @@ export async function POST(
 
   const { data: proposal, error: fetchError } = await admin
     .from("proposals")
-    .select("id, status, published_at, expires_at, content")
+    .select("id, owner_id, title, status, published_at, expires_at, content, client_email")
     .eq("slug", slug)
     .maybeSingle();
 
@@ -107,9 +111,61 @@ export async function POST(
   }
 
   const row = result?.[0];
+  const alreadySigned = row?.already_signed ?? false;
+
+  // Only on the FIRST real signing -- not a replayed/duplicate request
+  // that record_signature's own idempotency guard absorbed. Otherwise a
+  // retried request would regenerate the PDF and resend confirmation
+  // emails every time.
+  if (!alreadySigned) {
+    after(async () => {
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+      const proposalUrl = `${siteUrl}/p/${slug}`;
+      const signedAt = row?.signed_at ?? new Date().toISOString();
+
+      const pdfOk = await generateAndStoreProposalPdf(proposal.id, slug);
+      const pdfUrl = pdfOk ? await getSignedProposalPdfUrl(proposal.id) : null;
+
+      const clientMailPromise = sendNotificationEmail(
+        {
+          to: parsed.data.signerEmail,
+          ...signedConfirmationEmail({
+            recipient: "client",
+            proposalTitle: proposal.title,
+            signerName: parsed.data.signerName,
+            signedAt,
+            proposalUrl,
+          }),
+          attachments: pdfUrl ? [{ filename: "proposal.pdf", path: pdfUrl }] : undefined,
+        },
+        { proposalId: proposal.id, eventType: "signed_confirmation_client" },
+      );
+
+      const ownerMailPromise = getOwnerContact(proposal.owner_id).then((owner) => {
+        if (!owner || !owner.notifyOnSigned) return;
+        return sendNotificationEmail(
+          {
+            to: owner.email,
+            ...signedConfirmationEmail({
+              recipient: "owner",
+              proposalTitle: proposal.title,
+              signerName: parsed.data.signerName,
+              signedAt,
+              proposalUrl,
+            }),
+            attachments: pdfUrl ? [{ filename: "proposal.pdf", path: pdfUrl }] : undefined,
+          },
+          { proposalId: proposal.id, eventType: "signed_confirmation_owner" },
+        );
+      });
+
+      await Promise.all([clientMailPromise, ownerMailPromise]);
+    });
+  }
+
   return NextResponse.json({
     ok: true,
-    alreadySigned: row?.already_signed ?? false,
+    alreadySigned,
     signedAt: row?.signed_at,
   });
 }

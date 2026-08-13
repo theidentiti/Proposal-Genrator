@@ -1,7 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyRequestSchema } from "@/lib/validations/payment";
 import { getAdapter } from "@/lib/payments/get-adapter";
+import { notifyPaymentSucceeded } from "@/lib/payments/notify-payment-result";
 
 // Verify-on-return fallback (Prompt 10): the payer can land back on the
 // proposal page before the webhook has been delivered and processed.
@@ -57,7 +58,7 @@ export async function POST(
     const adapter = getAdapter(payment.provider);
     const result = await adapter.verify(payment.provider_reference);
 
-    const { error: rpcError } = await admin.rpc("record_payment_result", {
+    const { data, error: rpcError } = await admin.rpc("record_payment_result", {
       p_provider: payment.provider,
       p_provider_reference: result.providerReference,
       p_status: result.status,
@@ -68,6 +69,14 @@ export async function POST(
     if (rpcError) {
       console.error(`pay verify: record_payment_result for "${slug}" failed:`, rpcError.message);
       return NextResponse.json({ error: "Something went wrong." }, { status: 500 });
+    }
+
+    const row = data?.[0];
+    if (result.status === "succeeded" && row && !row.already_processed && row.proposal_id) {
+      const proposalId = row.proposal_id;
+      const amountMinor = result.amountMinor;
+      const currency = result.currency;
+      after(() => notifyPaymentSucceeded(proposalId, amountMinor, currency));
     }
 
     return NextResponse.json({ ok: true, status: result.status });

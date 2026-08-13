@@ -1,6 +1,9 @@
 import { cookies } from "next/headers";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getOwnerContact } from "@/lib/email/get-owner-contact";
+import { sendNotificationEmail } from "@/lib/email/send-notification";
+import { firstViewEmail } from "@/lib/email/templates/first-view";
 
 // Records a proposal_view + proposal_events row, service-role only per
 // CLAUDE.md rule 2 (a mutation reachable by an unauthenticated visitor
@@ -31,7 +34,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   // live -- avoids recording views for draft/expired slugs.
   const { data: proposal, error: lookupError } = await admin
     .from("proposals")
-    .select("id, status")
+    .select("id, status, owner_id, title, client_name")
     .eq("slug", slug)
     .not("published_at", "is", null)
     .not("status", "in", "(draft,archived,expired)")
@@ -74,6 +77,25 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       .eq("id", proposal.id);
     if (statusError) {
       console.error(`view route: status update for "${slug}" failed:`, statusError.message);
+    } else {
+      // First-view notification to the owner, scheduled with after() so
+      // it runs post-response without holding up the visitor -- and,
+      // unlike a bare fire-and-forget promise, is guaranteed to actually
+      // run to completion on serverless platforms too.
+      after(async () => {
+        const owner = await getOwnerContact(proposal.owner_id);
+        if (!owner || !owner.notifyOnView) return;
+        const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+        const { subject, html } = firstViewEmail({
+          proposalTitle: proposal.title,
+          clientName: proposal.client_name,
+          dashboardUrl: `${siteUrl}/dashboard`,
+        });
+        await sendNotificationEmail(
+          { to: owner.email, subject, html },
+          { proposalId: proposal.id, eventType: "first_view" },
+        );
+      });
     }
   }
 

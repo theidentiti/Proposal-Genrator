@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { notifyPaymentSucceeded } from "@/lib/payments/notify-payment-result";
 
 // Stripe webhook endpoint URL to configure in the Dashboard:
 //   https://<your-domain>/api/webhooks/stripe
@@ -30,16 +31,26 @@ export async function POST(request: NextRequest) {
   const admin = createAdminClient();
 
   async function recordResult(session: Stripe.Checkout.Session, status: "succeeded" | "failed") {
-    const { error } = await admin.rpc("record_payment_result", {
+    const amountMinor = session.amount_total ?? 0;
+    const currency = (session.currency ?? "usd").toUpperCase();
+
+    const { data, error } = await admin.rpc("record_payment_result", {
       p_provider: "stripe",
       p_provider_reference: session.id,
       p_status: status,
-      p_amount_minor: session.amount_total ?? 0,
-      p_currency: (session.currency ?? "usd").toUpperCase(),
+      p_amount_minor: amountMinor,
+      p_currency: currency,
       p_raw_payload: event as unknown as never,
     });
     if (error) {
       console.error(`stripe webhook: record_payment_result failed (${event.type}):`, error.message);
+      return;
+    }
+
+    const row = data?.[0];
+    if (status === "succeeded" && row && !row.already_processed && row.proposal_id) {
+      const proposalId = row.proposal_id;
+      after(() => notifyPaymentSucceeded(proposalId, amountMinor, currency));
     }
   }
 

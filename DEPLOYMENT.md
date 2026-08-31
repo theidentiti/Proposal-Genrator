@@ -83,13 +83,15 @@ Paystack test key before trusting it with money.
 
 ## 6. Known deployment risks, specific to Vercel serverless
 
-- **PDF generation** (`lib/pdf/render-proposal-pdf.ts`) uses the full
-  `puppeteer` package, which bundles its own Chrome download. This was
-  built and tested against a persistent local server, not a serverless
-  function. Bundling a full Chrome into a Vercel function is a well-known
-  pain point -- the standard fix is switching to `puppeteer-core` +
-  `@sparticuz/chromium`. Test PDF generation on the actual deployment
-  target before assuming it works unchanged.
+- **PDF generation** (`lib/pdf/render-proposal-pdf.ts`) now branches on
+  `process.env.VERCEL`: local dev still uses the full `puppeteer` package,
+  but the deployed path uses `puppeteer-core` + `@sparticuz/chromium` (a
+  Chromium build made for read-only serverless filesystems), with both
+  packages marked `serverExternalPackages` in `next.config.ts` so webpack
+  doesn't try to bundle their native/binary-loading code. This is the
+  standard fix, confirmed against `@sparticuz/chromium`'s own README, but
+  **not yet live-verified against an actual Vercel deployment** -- test
+  PDF generation for real immediately after the first deploy.
 - **Rate limiting** (`lib/rate-limit.ts`) is in-memory, per-process. On
   Vercel, each function invocation may run in a different instance with
   its own memory, so this provides much weaker protection than it appears

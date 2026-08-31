@@ -1,11 +1,14 @@
 "use server";
 
 import { after } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { proposalContentSchema } from "@/lib/blocks/block";
 import { getOwnerContact } from "@/lib/email/get-owner-contact";
 import { sendNotificationEmail } from "@/lib/email/send-notification";
 import { proposalSentEmail } from "@/lib/email/templates/proposal-sent";
+import { generateProposalDraft } from "@/lib/ai/generate-proposal-draft";
+import { buildProposalContent } from "@/lib/ai/build-proposal-content";
 
 export interface ProposalPatch {
   title?: string;
@@ -137,4 +140,93 @@ export async function publishProposalAction(id: string): Promise<PublishProposal
   }
 
   return { status: "published", slug: data.slug };
+}
+
+/**
+ * Copies a proposal's current content into a brand-new personal template
+ * (owner_id = caller, is_system = false -- RLS's templates_insert_own
+ * enforces the same pairing regardless). Lets the "Templates" page be a
+ * closed loop rather than a one-way library of starter content only.
+ */
+export async function createTemplateFromProposalAction(id: string) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not signed in.");
+
+  const { data: proposal, error: fetchError } = await supabase
+    .from("proposals")
+    .select("title, content")
+    .eq("id", id)
+    .single();
+  if (fetchError) throw fetchError;
+
+  const { error } = await supabase.from("templates").insert({
+    owner_id: user.id,
+    name: proposal.title,
+    content: proposal.content,
+    is_system: false,
+  });
+  if (error) throw error;
+
+  revalidatePath("/dashboard/templates");
+}
+
+export interface RegenerateProposalResult {
+  status: "regenerated" | "error";
+  message?: string;
+}
+
+/**
+ * Re-runs generation from the same source_brief a proposal was originally
+ * created from (see 20260813200000_add_source_brief_to_proposals.sql),
+ * so the review screen's "Regenerate" button doesn't ask the owner to
+ * paste the job description again. Price/currency/client name are never
+ * re-derived from the model -- they stay whatever's already on the row.
+ */
+export async function regenerateProposalAction(id: string): Promise<RegenerateProposalResult> {
+  const supabase = await createClient();
+
+  const { data: current, error: fetchError } = await supabase
+    .from("proposals")
+    .select("source_brief, client_name, total_amount_minor, currency")
+    .eq("id", id)
+    .single();
+  if (fetchError) {
+    return { status: "error", message: fetchError.message };
+  }
+  if (!current.source_brief) {
+    return {
+      status: "error",
+      message: "This proposal wasn't AI-generated, so there's nothing to regenerate from.",
+    };
+  }
+
+  let content: ReturnType<typeof buildProposalContent>;
+  try {
+    const draft = await generateProposalDraft({
+      jobDescription: current.source_brief,
+      clientName: current.client_name ?? "the client",
+      totalAmountMinor: current.total_amount_minor,
+      currency: current.currency,
+    });
+    content = buildProposalContent(draft, current.total_amount_minor);
+  } catch (err) {
+    return {
+      status: "error",
+      message: err instanceof Error ? `Regeneration failed: ${err.message}` : "Regeneration failed.",
+    };
+  }
+
+  const { error } = await supabase
+    .from("proposals")
+    .update({ content } as never)
+    .eq("id", id);
+  if (error) {
+    return { status: "error", message: error.message };
+  }
+
+  revalidatePath(`/dashboard/proposals/${id}/review`);
+  return { status: "regenerated" };
 }

@@ -4,24 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export async function createProposalAction() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/sign-in");
-
-  const { data, error } = await supabase
-    .from("proposals")
-    .insert({ owner_id: user.id, title: "Untitled proposal" })
-    .select("id")
-    .single();
-
-  if (error) throw error;
-
-  redirect(`/dashboard/proposals/${data.id}`);
-}
-
 export async function duplicateProposalAction(id: string) {
   const supabase = await createClient();
   const {
@@ -49,6 +31,7 @@ export async function duplicateProposalAction(id: string) {
   if (insertError) throw insertError;
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/proposals");
 }
 
 export async function archiveProposalAction(id: string) {
@@ -60,6 +43,7 @@ export async function archiveProposalAction(id: string) {
   if (error) throw error;
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/proposals");
 }
 
 export async function deleteProposalAction(id: string) {
@@ -70,4 +54,5 @@ export async function deleteProposalAction(id: string) {
   if (error) throw error;
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/proposals");
 }

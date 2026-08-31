@@ -13,7 +13,7 @@ interface BlockToolbarProps {
 
 export function BlockToolbar({ onDuplicate, onDelete, dragHandleProps }: BlockToolbarProps) {
   return (
-    <div className="absolute top-2 right-2 z-10 flex items-center gap-0.5 rounded-md border bg-background p-0.5 opacity-0 shadow-sm transition-opacity group-hover/block:opacity-100">
+    <div className="absolute top-2 right-2 z-10 flex items-center gap-0.5 rounded-md border bg-background p-0.5 shadow-sm">
       <button
         type="button"
         {...dragHandleProps}

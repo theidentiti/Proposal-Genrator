@@ -8,7 +8,7 @@ export default function NotFound() {
       <p className="max-w-sm text-sm text-muted-foreground">
         The page you&apos;re looking for doesn&apos;t exist or may have moved.
       </p>
-      <Button render={<Link href="/">Go home</Link>} />
+      <Button nativeButton={false} render={<Link href="/">Go home</Link>} />
     </main>
   );
 }

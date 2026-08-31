@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { signOutAction } from "@/app/(auth)/actions";
-import { Button } from "@/components/ui/button";
+import { DashboardSidebar } from "./dashboard-sidebar";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -17,21 +15,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <header className="flex items-center justify-between border-b px-6 py-4">
-        <Link href="/dashboard" className="font-semibold">
-          Proposal Generator
-        </Link>
-        <div className="flex items-center gap-4 text-sm">
-          <span className="text-muted-foreground">{user.email}</span>
-          <form action={signOutAction}>
-            <Button type="submit" variant="ghost" size="sm">
-              Sign out
-            </Button>
-          </form>
-        </div>
-      </header>
-      <main className="flex-1 bg-muted/20 px-6 py-8">{children}</main>
+    <div className="marketing-theme flex min-h-full flex-1 bg-background text-foreground">
+      <DashboardSidebar userEmail={user.email ?? ""} />
+      <main className="flex-1 overflow-x-hidden px-8 py-8">{children}</main>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { useFormStatus } from "react-dom";
 import { updatePasswordAction } from "../actions";
 import { authActionInitialState } from "../auth-action-state";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
 function SubmitButton() {
@@ -24,10 +24,9 @@ export function UpdatePasswordForm() {
     <form action={formAction} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="password">New password</Label>
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           required
           minLength={8}
           autoComplete="new-password"

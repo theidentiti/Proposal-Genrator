@@ -1,62 +1,48 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getDashboardStats, getProposals } from "./queries";
+import { getDashboardStats, getRecentProposals } from "./queries";
 import { StatsStrip } from "./components/stats-strip";
-import { SearchFilterBar } from "./components/search-filter-bar";
-import { ProposalList } from "./components/proposal-list";
-import { EmptyState } from "./components/empty-state";
+import { RecentProposals } from "./components/recent-proposals";
 import { NewProposalButton } from "./components/new-proposal-button";
-import type { ProposalStatus } from "@/types/supabase";
+import { Button } from "@/components/ui/button";
 
-const VALID_STATUSES: ProposalStatus[] = [
-  "draft",
-  "sent",
-  "viewed",
-  "signed",
-  "paid",
-  "expired",
-  "declined",
-  "archived",
-];
-
-function parseStatus(value: string | undefined): ProposalStatus | undefined {
-  return VALID_STATUSES.includes(value as ProposalStatus) ? (value as ProposalStatus) : undefined;
-}
-
-export default async function DashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string; status?: string }>;
-}) {
-  const params = await searchParams;
-  const q = params.q?.trim() ?? "";
-  const status = parseStatus(params.status);
-
+export default async function DashboardPage() {
   const supabase = await createClient();
-  const [proposals, stats] = await Promise.all([
-    getProposals(supabase, { q: q || undefined, status }),
+  const [stats, recentProposals] = await Promise.all([
     getDashboardStats(supabase),
+    getRecentProposals(supabase, 5),
   ]);
 
-  const hasFilters = Boolean(q || status);
-
   return (
-    <div className="space-y-6">
-      <StatsStrip stats={stats} />
-
+    <div className="space-y-8">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Proposals</h1>
-        <NewProposalButton />
+        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            render={<Link href="/dashboard/templates">Browse templates</Link>}
+          />
+          <NewProposalButton />
+        </div>
       </div>
 
-      <SearchFilterBar initialQuery={q} initialStatus={status ?? "all"} />
+      <StatsStrip stats={stats} />
 
-      {proposals.length === 0 ? (
-        <EmptyState hasFilters={hasFilters} />
-      ) : (
-        <div className="rounded-lg border bg-background">
-          <ProposalList proposals={proposals} />
+      <div className="overflow-hidden rounded-xl border bg-card ring-1 ring-foreground/10">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b px-5 py-4">
+          <h2 className="text-base font-semibold">Recent proposals</h2>
+          <Link
+            href="/dashboard/proposals"
+            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            View all
+          </Link>
         </div>
-      )}
+
+        <RecentProposals proposals={recentProposals} />
+      </div>
     </div>
   );
 }

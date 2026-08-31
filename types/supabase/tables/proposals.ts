@@ -27,6 +27,10 @@ export type ProposalsRow = {
   // brand_color/logo_url; null falls back to the profile default.
   brand_color: string | null;
   logo_url: string | null;
+  // Added by 20260813200000 -- raw job-description text an AI-generated
+  // proposal was built from, kept so "Regenerate" can re-run without
+  // asking again. Null for hand-created proposals.
+  source_brief: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -48,6 +52,7 @@ export type ProposalsInsert = {
   payment_required?: boolean;
   brand_color?: string | null;
   logo_url?: string | null;
+  source_brief?: string | null;
   created_at?: string;
   updated_at?: string;
 };
@@ -68,6 +73,7 @@ export type ProposalsUpdate = {
   payment_required?: boolean;
   brand_color?: string | null;
   logo_url?: string | null;
+  source_brief?: string | null;
   created_at?: string;
   updated_at?: string;
 };

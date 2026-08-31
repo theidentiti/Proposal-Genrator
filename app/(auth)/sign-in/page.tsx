@@ -6,8 +6,8 @@ export const metadata = { title: "Sign in | Proposal Generator" };
 export default function SignInPage() {
   return (
     <>
-      <div className="space-y-1 text-center">
-        <h1 className="text-xl font-semibold">Sign in</h1>
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
         <p className="text-sm text-muted-foreground">Welcome back.</p>
       </div>
       <SignInForm />

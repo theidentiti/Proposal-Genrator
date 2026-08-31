@@ -12,6 +12,14 @@ import type { BlockRendererProps } from "./types";
 
 interface PricingTableBlockProps extends BlockRendererProps<"pricing_table"> {
   currency: string;
+  /** Controlled include/exclude overrides for optional items. Omit to let
+   * the component manage its own state (the public page's normal
+   * behavior) -- the marketing hero demo passes these to drive the
+   * "line item toggles off" moment from its own scripted sequence. */
+  overrides?: Record<string, boolean>;
+  onOverridesChange?: (
+    update: Record<string, boolean> | ((prev: Record<string, boolean>) => Record<string, boolean>),
+  ) => void;
 }
 
 export function PricingTableBlock({
@@ -19,12 +27,16 @@ export function PricingTableBlock({
   editable,
   onChange,
   currency,
+  overrides: controlledOverrides,
+  onOverridesChange,
 }: PricingTableBlockProps) {
   const { settings } = block;
   // Client-side toggle state for optional items on the public page. In
   // the editor this stays untouched -- authors edit includedByDefault
   // directly, they don't "toggle" a preview cart.
-  const [overrides, setOverrides] = useState<Record<string, boolean>>({});
+  const [internalOverrides, setInternalOverrides] = useState<Record<string, boolean>>({});
+  const overrides = controlledOverrides ?? internalOverrides;
+  const setOverrides = onOverridesChange ?? setInternalOverrides;
 
   const totals = computePricingTotals(settings.lineItems, settings.taxRatePercent, overrides);
 

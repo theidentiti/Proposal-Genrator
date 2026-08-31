@@ -49,72 +49,38 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
+  --background: oklch(0.1 0 0);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.15 0 0);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.15 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
+  --primary: #7c5cfc;
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.19 0 0);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
+  --muted: oklch(0.17 0 0);
+  --muted-foreground: oklch(0.65 0 0);
+  --accent: oklch(0.22 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
+  --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --ring: #7c5cfc;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.08 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary: #7c5cfc;
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent: oklch(0.18 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: #7c5cfc;
 }
 
 @layer base {
@@ -127,4 +93,61 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Marketing site tokens (landing_page_prompt_pack.md, Prompt L0 / CLAUDE-LANDING.md).
+   Scoped to .marketing-theme -- the (marketing) route group only -- rather than
+   overriding :root, since the app itself (dashboard/auth/editor) keeps its own
+   separate violet dark theme. The two are deliberately different brands sharing
+   one repo, not one theme with two names.
+   Reuses the same variable names as the app's tokens (--background, --primary,
+   etc.) so every existing shadcn-token-based component (Button, Card, Badge...)
+   re-skins correctly for free inside this scope -- no component duplication,
+   no drift, per Prompt L1's "match the in-app button exactly" instruction.
+
+   Revised from L0's original Ink/Paper/Ink-Blue direction at explicit
+   request, toward a look inspired by Aave.com's public brand identity
+   (light theme, magenta-to-teal gradient accent, rounder shapes). Only
+   the font choice (Inter) was independently verified against the live
+   site; the rest is general-knowledge inspiration, not a pixel audit --
+   see CLAUDE-LANDING.md's Design tokens section for the full note. No
+   Aave logo, wordmark, or copy is used anywhere here. */
+.marketing-theme {
+  --background: #ffffff; /* Paper */
+  --foreground: #1a1523; /* Ink */
+  --card: #ffffff;
+  --card-foreground: #1a1523;
+  --popover: #ffffff;
+  --popover-foreground: #1a1523;
+  --primary: #b6509e; /* Brand Magenta */
+  --primary-foreground: #ffffff;
+  --secondary: #f5f2fa;
+  --secondary-foreground: #1a1523;
+  --muted: #f5f2fa;
+  --muted-foreground: #6b7280; /* Graphite */
+  --accent: #eef0fb;
+  --accent-foreground: #1a1523;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e8e6f0; /* Hairline */
+  --input: #e8e6f0;
+  --ring: #b6509e;
+  --radius: 1.25rem;
+  /* Not a shadcn token -- used only by StatusPill for signed/paid, per
+     CLAUDE-LANDING's "never decoratively" rule. */
+  --accepted: #2ebac6; /* Brand Teal */
+  /* Reserved for real emphasis moments (hero primary button, one or two
+     highlighted words) -- never a full-page wash. */
+  --gradient-brand: linear-gradient(90deg, #b6509e, #2ebac6);
+}
+
+/* Section's optional dark inversion (the closing CTA section, per the copy
+   deck: "Set on an Ink background, full bleed"). Apply alongside
+   .marketing-theme, scoped to whichever section needs it -- not global. */
+.marketing-theme.marketing-inverted {
+  --background: #140f1f;
+  --foreground: #ffffff;
+  --card: #140f1f;
+  --card-foreground: #ffffff;
+  --border: oklch(1 0 0 / 15%);
+  --muted-foreground: oklch(1 0 0 / 60%);
 }

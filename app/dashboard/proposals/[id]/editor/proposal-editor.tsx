@@ -2,14 +2,14 @@
 
 import { useCallback, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Eye, EyeOff, Link as LinkIcon, Loader2, Rocket } from "lucide-react";
+import { Eye, EyeOff, Link as LinkIcon, LayoutTemplate, Loader2, Rocket } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { EditorCanvas } from "./editor-canvas";
 import { BlockSettingsPanel } from "./block-settings-panel";
 import { ProposalSettingsDrawer, type ProposalSettingsValue } from "./proposal-settings-drawer";
 import { BlockRenderer } from "@/components/blocks/block-renderer";
-import { saveProposalAction, publishProposalAction } from "../actions";
+import { saveProposalAction, publishProposalAction, createTemplateFromProposalAction } from "../actions";
 import { computeProposalTotalMinor } from "@/lib/blocks/pricing";
 import type { Block } from "@/lib/blocks/block";
 
@@ -67,6 +67,7 @@ export function ProposalEditor({
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [publishedAt, setPublishedAt] = useState(initialPublishedAt);
   const [isPublishing, startPublishTransition] = useTransition();
+  const [isSavingTemplate, startTemplateTransition] = useTransition();
 
   const updatedAtRef = useRef(initialUpdatedAt);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -156,6 +157,17 @@ export function ProposalEditor({
     toast.success("Link copied");
   }
 
+  function handleSaveAsTemplate() {
+    startTemplateTransition(async () => {
+      try {
+        await createTemplateFromProposalAction(proposalId);
+        toast.success("Saved as a template");
+      } catch {
+        toast.error("Couldn't save this as a template.");
+      }
+    });
+  }
+
   const selectedBlock = blocks.find((b) => b.id === selectedBlockId) ?? null;
   const totalAmountMinor = computeProposalTotalMinor(blocks);
 
@@ -180,6 +192,16 @@ export function ProposalEditor({
             {previewMode ? "Exit preview" : "Preview"}
           </Button>
           <ProposalSettingsDrawer value={settings} onChange={updateSettings} />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleSaveAsTemplate}
+            disabled={isSavingTemplate}
+          >
+            <LayoutTemplate className="h-3.5 w-3.5" />
+            {isSavingTemplate ? "Saving…" : "Save as template"}
+          </Button>
           {publishedAt && (
             <Button type="button" variant="outline" size="sm" onClick={copyLink}>
               <LinkIcon className="h-3.5 w-3.5" /> Copy link

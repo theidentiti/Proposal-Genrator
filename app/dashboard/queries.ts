@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, ProposalStatus } from "@/types/supabase";
+import type { Json } from "@/types/supabase/database";
 
 export interface ProposalListRow {
   id: string;
@@ -45,6 +46,54 @@ export async function getProposals(
   }
 
   const { data, error } = await query.returns<ProposalListRow[]>();
+  if (error) throw error;
+  return data;
+}
+
+export interface RecentProposalRow {
+  id: string;
+  title: string;
+  client_name: string | null;
+  status: ProposalStatus;
+  currency: string;
+  total_amount_minor: number;
+  updated_at: string;
+}
+
+// Lighter cousin of getProposals for the dashboard overview: no search/status
+// filtering, just the most recently touched proposals.
+export async function getRecentProposals(
+  supabase: SupabaseClient<Database>,
+  limit = 5,
+): Promise<RecentProposalRow[]> {
+  const { data, error } = await supabase
+    .from("proposals")
+    .select("id, title, client_name, status, currency, total_amount_minor, updated_at")
+    .order("updated_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data;
+}
+
+export interface TemplateRow {
+  id: string;
+  name: string;
+  description: string | null;
+  content: Json;
+  is_system: boolean;
+  owner_id: string | null;
+  updated_at: string;
+}
+
+// RLS (templates_select_own_or_system) already restricts this to the
+// caller's own templates plus the shared is_system library -- no extra
+// filtering needed here.
+export async function getTemplates(supabase: SupabaseClient<Database>): Promise<TemplateRow[]> {
+  const { data, error } = await supabase
+    .from("templates")
+    .select("id, name, description, content, is_system, owner_id, updated_at")
+    .order("is_system", { ascending: false })
+    .order("updated_at", { ascending: false });
   if (error) throw error;
   return data;
 }

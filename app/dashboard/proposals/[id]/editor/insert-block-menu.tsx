@@ -13,8 +13,8 @@ import type { BlockType } from "@/lib/blocks/block";
 
 export function InsertBlockMenu({ onInsert }: { onInsert: (type: BlockType) => void }) {
   return (
-    <div className="group/insert relative flex h-3 items-center justify-center">
-      <div className="absolute inset-x-8 h-px bg-border opacity-0 transition-opacity group-hover/insert:opacity-100" />
+    <div className="group/insert relative flex h-6 items-center justify-center">
+      <div className="absolute inset-x-8 h-px bg-border" />
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -22,7 +22,7 @@ export function InsertBlockMenu({ onInsert }: { onInsert: (type: BlockType) => v
               type="button"
               variant="outline"
               size="icon-sm"
-              className="relative z-10 rounded-full bg-background opacity-0 shadow-sm transition-opacity group-hover/insert:opacity-100"
+              className="relative z-10 rounded-full bg-background shadow-sm"
               aria-label="Insert block"
             >
               <Plus className="h-3.5 w-3.5" />

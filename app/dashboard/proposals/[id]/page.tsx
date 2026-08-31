@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { proposalContentSchema } from "@/lib/blocks/block";
+import { getProposalViews } from "./queries";
 import { ProposalEditor } from "./editor/proposal-editor";
 
 export default async function ProposalEditorPage({
@@ -39,12 +40,14 @@ export default async function ProposalEditorPage({
   // in actions.ts), but if it ever happens, fail safe to an empty canvas
   // rather than crashing the whole editor.
   const blocks = parsedContent.success ? parsedContent.data : [];
+  const views = await getProposalViews(supabase, proposal.id);
 
   return (
     <ProposalEditor
       proposalId={proposal.id}
       initialTitle={proposal.title}
       initialBlocks={blocks}
+      initialViews={views}
       initialSettings={{
         clientName: proposal.client_name ?? "",
         clientEmail: proposal.client_email ?? "",

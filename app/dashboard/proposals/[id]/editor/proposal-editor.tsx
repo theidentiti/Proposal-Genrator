@@ -8,10 +8,12 @@ import { Button } from "@/components/ui/button";
 import { EditorCanvas } from "./editor-canvas";
 import { BlockSettingsPanel } from "./block-settings-panel";
 import { ProposalSettingsDrawer, type ProposalSettingsValue } from "./proposal-settings-drawer";
+import { ViewActivityDrawer } from "./view-activity-drawer";
 import { BlockRenderer } from "@/components/blocks/block-renderer";
 import { saveProposalAction, publishProposalAction, createTemplateFromProposalAction } from "../actions";
 import { computeProposalTotalMinor } from "@/lib/blocks/pricing";
 import type { Block } from "@/lib/blocks/block";
+import type { ProposalViewRow } from "../queries";
 
 const SAVE_DEBOUNCE_MS = 1500;
 
@@ -26,6 +28,7 @@ interface ProposalEditorProps {
   slug: string;
   initialPublishedAt: string | null;
   siteUrl: string;
+  initialViews: ProposalViewRow[];
 }
 
 function SaveIndicator({ status }: { status: SaveStatus }) {
@@ -58,6 +61,7 @@ export function ProposalEditor({
   slug,
   initialPublishedAt,
   siteUrl,
+  initialViews,
 }: ProposalEditorProps) {
   const [title, setTitle] = useState(initialTitle);
   const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
@@ -192,6 +196,7 @@ export function ProposalEditor({
             {previewMode ? "Exit preview" : "Preview"}
           </Button>
           <ProposalSettingsDrawer value={settings} onChange={updateSettings} />
+          <ViewActivityDrawer views={initialViews} />
           <Button
             type="button"
             variant="outline"

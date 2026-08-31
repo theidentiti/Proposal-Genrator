@@ -71,114 +71,119 @@ export function PricingTableBlock({
   return (
     <div className="mx-auto max-w-2xl px-4 sm:px-8 py-10">
       <div className="overflow-hidden rounded-md border">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2 font-medium">Item</th>
-              <th className="w-16 px-3 py-2 text-right font-medium">Qty</th>
-              <th className="w-28 px-3 py-2 text-right font-medium">Price</th>
-              <th className="w-28 px-3 py-2 text-right font-medium">Total</th>
-              {editable && <th className="w-8" />}
-            </tr>
-          </thead>
-          <tbody>
-            {totals.lineItems.map((computed) => {
-              const item = settings.lineItems.find((i) => i.id === computed.id)!;
-              return (
-                <tr key={item.id} className="border-t">
-                  <td className="px-3 py-2 align-top">
-                    <EditableText
-                      as="span"
-                      editable={editable}
-                      value={item.name}
-                      multiline={false}
-                      className="block font-medium"
-                      onChange={(name) => updateItem(item.id, { name })}
-                    />
-                    <EditableText
-                      as="span"
-                      editable={editable}
-                      value={item.description ?? ""}
-                      placeholder="Description…"
-                      multiline={false}
-                      className="block text-xs text-muted-foreground"
-                      onChange={(description) => updateItem(item.id, { description })}
-                    />
-                    {item.optional &&
-                      (editable ? (
-                        <label className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <Checkbox
-                            checked={item.includedByDefault}
-                            onCheckedChange={(checked) =>
-                              updateItem(item.id, { includedByDefault: checked === true })
-                            }
-                          />
-                          Included by default
-                        </label>
-                      ) : (
-                        <label className="mt-1 flex items-center gap-1.5 text-xs">
-                          <Checkbox
-                            checked={overrides[item.id] ?? item.includedByDefault}
-                            onCheckedChange={(checked) =>
-                              setOverrides((prev) => ({ ...prev, [item.id]: checked === true }))
-                            }
-                          />
-                          Include this item
-                        </label>
-                      ))}
-                  </td>
-                  <td className="px-3 py-2 text-right align-top">
-                    {editable ? (
-                      <Input
-                        type="number"
-                        min={1}
-                        value={item.quantity}
-                        onChange={(e) =>
-                          updateItem(item.id, { quantity: Math.max(1, Number(e.target.value)) })
-                        }
-                        className="h-7 w-16 text-right"
+        {/* Narrow (mobile) viewports scroll horizontally instead of
+         * clipping the table -- this is the client-facing page a phone
+         * link gets opened on, so it has to hold up at ~360px wide. */}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[480px] text-sm">
+            <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
+              <tr>
+                <th className="px-3 py-2 font-medium">Item</th>
+                <th className="w-16 px-3 py-2 text-right font-medium">Qty</th>
+                <th className="w-28 px-3 py-2 text-right font-medium">Price</th>
+                <th className="w-28 px-3 py-2 text-right font-medium">Total</th>
+                {editable && <th className="w-8" />}
+              </tr>
+            </thead>
+            <tbody>
+              {totals.lineItems.map((computed) => {
+                const item = settings.lineItems.find((i) => i.id === computed.id)!;
+                return (
+                  <tr key={item.id} className="border-t">
+                    <td className="px-3 py-2 align-top">
+                      <EditableText
+                        as="span"
+                        editable={editable}
+                        value={item.name}
+                        multiline={false}
+                        className="block font-medium"
+                        onChange={(name) => updateItem(item.id, { name })}
                       />
-                    ) : (
-                      item.quantity
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-right align-top">
-                    {editable ? (
-                      <Input
-                        type="number"
-                        min={0}
-                        value={item.unitPriceMinor / 100}
-                        onChange={(e) =>
-                          updateItem(item.id, {
-                            unitPriceMinor: Math.round(Math.max(0, Number(e.target.value)) * 100),
-                          })
-                        }
-                        className="h-7 w-24 text-right"
+                      <EditableText
+                        as="span"
+                        editable={editable}
+                        value={item.description ?? ""}
+                        placeholder="Description…"
+                        multiline={false}
+                        className="block text-xs text-muted-foreground"
+                        onChange={(description) => updateItem(item.id, { description })}
                       />
-                    ) : (
-                      formatMoney(item.unitPriceMinor, currency)
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-right align-top font-medium">
-                    {formatMoney(computed.lineTotalMinor, currency)}
-                  </td>
-                  {editable && (
-                    <td className="px-1 py-2 text-right align-top">
-                      <button
-                        type="button"
-                        onClick={() => removeItem(item.id)}
-                        aria-label={`Remove ${item.name}`}
-                        className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      {item.optional &&
+                        (editable ? (
+                          <label className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <Checkbox
+                              checked={item.includedByDefault}
+                              onCheckedChange={(checked) =>
+                                updateItem(item.id, { includedByDefault: checked === true })
+                              }
+                            />
+                            Included by default
+                          </label>
+                        ) : (
+                          <label className="mt-1 flex items-center gap-1.5 text-xs">
+                            <Checkbox
+                              checked={overrides[item.id] ?? item.includedByDefault}
+                              onCheckedChange={(checked) =>
+                                setOverrides((prev) => ({ ...prev, [item.id]: checked === true }))
+                              }
+                            />
+                            Include this item
+                          </label>
+                        ))}
                     </td>
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    <td className="px-3 py-2 text-right align-top">
+                      {editable ? (
+                        <Input
+                          type="number"
+                          min={1}
+                          value={item.quantity}
+                          onChange={(e) =>
+                            updateItem(item.id, { quantity: Math.max(1, Number(e.target.value)) })
+                          }
+                          className="h-7 w-16 text-right"
+                        />
+                      ) : (
+                        item.quantity
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-right align-top">
+                      {editable ? (
+                        <Input
+                          type="number"
+                          min={0}
+                          value={item.unitPriceMinor / 100}
+                          onChange={(e) =>
+                            updateItem(item.id, {
+                              unitPriceMinor: Math.round(Math.max(0, Number(e.target.value)) * 100),
+                            })
+                          }
+                          className="h-7 w-24 text-right"
+                        />
+                      ) : (
+                        formatMoney(item.unitPriceMinor, currency)
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-right align-top font-medium">
+                      {formatMoney(computed.lineTotalMinor, currency)}
+                    </td>
+                    {editable && (
+                      <td className="px-1 py-2 text-right align-top">
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item.id)}
+                          aria-label={`Remove ${item.name}`}
+                          className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
         {editable && (
           <div className="border-t px-3 py-2">
             <Button type="button" variant="ghost" size="sm" onClick={addItem}>
